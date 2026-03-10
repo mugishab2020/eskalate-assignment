@@ -1,64 +1,73 @@
 # AI Experts Assignment (Python)
 
-This assignment evaluates your ability to:
+# Running Tests Locally
 
-- set up a small Python project to run reliably (locally + in Docker),
-- pin dependencies for reproducible installs,
-- write focused tests to reproduce a bug,
-- implement a minimal, reviewable fix.
+1. Create a virtual environment
 
-## What you will do
+python -m venv venv
 
-### 1) Dockerfile (required)
+2. Activate the environment
 
-Create a `Dockerfile` so the project can run the test suite in a non-interactive, CI-style environment.
+# Linux / macOS
 
-Requirements:
+source venv/bin/activate
 
-- requirements.txt exists and is used during build (pip install -r requirements.txt)
-- pytest must be included/pinned in requirements.txt
-- The image must run tests by default (use: `CMD ["python", "-m", "pytest", "-v"]`).
-- The build must install dependencies from `requirements.txt`.
+# Windows
 
-### 2) requirements.txt (required)
+venv\Scripts\activate
 
-Create a `requirements.txt` with pinned versions, using this format:
+3. Install dependencies
 
-- `package==x.y.z`
+pip install -r requirements.txt
 
-### 3) README updates (required)
+4. Run the test suite
 
-Update this README to include:
+python -m pytest -v
 
-- how to run the tests locally,
-- how to build and run tests with Docker.
+Expected result:
 
-### 4) Find + fix a bug (required)
+5 passed
 
-There is a bug somewhere in this repository.
+# Running Tests with Docker
 
-Your tasks:
+The project includes a Dockerfile so tests can run in a clean, reproducible environment.
 
-- Identify the bug.
-- Apply the smallest possible fix to make the tests pass.
-- Keep the change minimal and reviewable (no refactors).
+# Build the Docker image
 
-## Constraints
+docker build -t python-assignment .
 
-- Keep changes minimal and reviewable.
-- Do not refactor unrelated code.
-- Do not introduce extra tooling unless required.
-- You may add tests and the smallest code change needed to fix the bug.
+# Run the tests
 
-### 5) EXPLANATION.md (required)
+docker run python-assignment
 
-Create `EXPLANATION.md` (max 250 words) containing:
+The container runs the test suite automatically using:
 
-- **What was the bug?**
-- **Why did it happen?**
-- **Why does your fix solve it?**
-- **One realistic case / edge case your tests still don’t cover**
+python -m pytest -v
 
-## Submission
+# Dependencies
 
-- Submit a public GitHub repository URL containing your solution to the Google form link provided.
+Dependencies are pinned in `requirements.txt` to ensure reproducible builds.
+
+Example format:
+
+pytest==8.3.3
+......
+......
+
+# Bug Fix
+
+A bug existed in the token refresh logic in "Client.request()".
+
+The refresh condition did not correctly handle cases where oauth2_token was a dictionary so it resulted in API requests being sent without an Authorization header.
+
+The fix ensures that any token that is not a valid OAuth2Token instance triggers a refresh.
+
+Check the file called "EXPLANATION.md" for a detailed explanation of the issue and the fix.
+
+# Running the Project in CI-style Environment
+
+The Docker container runs the tests by default using:
+
+CMD ["python", "-m", "pytest", "-v"]
+
+This ensures the project behaves the same in local development and automated environments.

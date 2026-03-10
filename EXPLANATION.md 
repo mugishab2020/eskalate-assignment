@@ -1,0 +1,32 @@
+**What was the bug?**
+
+The bug was in the token refresh logic inside the Client.request() method that is in charge of preparing to send a request but with Authorization.
+The client is supposed to refresh the OAuth token when the token is missing, invalid, or expired. 
+However, when oauth2_token was set to a dictionary instead of an OAuth2Token object, the refresh logic did not run.
+As a result, the request was sent without an Authorization header which caused the test test_api_request_refreshes_when_token_is_dict
+to fail because the client did not refresh the token as expected.
+
+
+
+**Why did it happen?**
+
+This happened because the refresh condition only checked for two cases:
+when the token was missing (None) or when it was expired  and that expired one was OAuth2Token.
+Since a dictionary is not None nor an instance of OAuth2Token, the condition returned to be False.
+This meant the client skipped the refresh step and continued with an invalid token state.
+
+
+**Why does your fix solve it?**
+
+The condition was just updated to check if the token is instance of OAuth2Token (We know that bot dictionary and None are not)
+or if the oauth2_token is expired
+
+This covers all declared types the oauth2_token may have which are dictionary, OAuth2Token or None
+
+This guarantees that the request always uses a valid token before adding the Authorization header
+
+
+**One realistic case / edge case your tests still don’t cover**
+
+With current test cases , we do not have any failure in token refresh. 
+But in a real system, the refresh process might fail due to network issues or an invalid response from an authentication server
